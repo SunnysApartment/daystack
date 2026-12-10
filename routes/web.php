@@ -29,7 +29,7 @@ Route::get('/cron/daily', function (Request $request) {
     Artisan::call('daystack:prune-attachments');
 
     return response()->noContent();
-})->name('cron.daily');
+})->withoutMiddleware('web')->name('cron.daily'); // no session: it lives in a table that may not exist yet
 // Run after a deploy that adds tables: curl -H "Authorization: Bearer $CRON_SECRET" https://SITE/cron/migrate
 Route::get('/cron/migrate', function (Request $request) {
     $secret = (string) config('daystack.cron_secret');
@@ -37,7 +37,7 @@ Route::get('/cron/migrate', function (Request $request) {
     Artisan::call('migrate', ['--force' => true]);
 
     return response(Artisan::output(), 200, ['Content-Type' => 'text/plain']);
-})->name('cron.migrate');
+})->withoutMiddleware('web')->name('cron.migrate');
 
 Route::get('/robots.txt', fn () => response("User-agent: *\nDisallow: /dashboard\nDisallow: /admin\nDisallow: /write\nDisallow: /tasks\nDisallow: /friends\n", 200, ['Content-Type' => 'text/plain']))->name('robots');
 

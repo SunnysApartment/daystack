@@ -1,6 +1,7 @@
 <?php
 
 use App\Models\Attachment;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Storage;
 
 it('runs the daily cleanup only with the right secret', function () {
@@ -27,4 +28,14 @@ it('runs migrations only with the right secret', function () {
     config(['daystack.cron_secret' => 's3cret']);
     $this->get('/cron/migrate', ['Authorization' => 'Bearer wrong'])->assertNotFound();
     $this->get('/cron/migrate', ['Authorization' => 'Bearer s3cret'])->assertOk();
+});
+
+it('runs migrations without touching the session, whose table may not exist yet', function () {
+    config(['daystack.cron_secret' => 's3cret', 'session.driver' => 'database']);
+    Schema::drop('sessions');
+
+    $this->get('/cron/migrate', ['Authorization' => 'Bearer s3cret'])
+        ->assertOk()
+        ->assertCookieMissing(config('session.cookie'));
+    expect(Schema::hasTable('sessions'))->toBeFalse(); // migrations already ran, so nothing recreated it
 });

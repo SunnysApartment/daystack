@@ -1,0 +1,22 @@
+name: Feature idea
+description: Suggest something new for Daystack
+labels: [enhancement]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What would you like to do?
+      description: Describe it from the writer's or reader's side.
+    validations:
+      required: true
+  - type: textarea
+    id: why
+    attributes:
+      label: Why does it matter?
+    validations:
+      required: true
+  - type: textarea
+    id: privacy
+    attributes:
+      label: Who should be able to see it?
+      description: Daystack is private by default, so say who sees the new thing.

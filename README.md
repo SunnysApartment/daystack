@@ -1,3 +1,19 @@
+<p align="center">
+  <a href="https://daystack.sunnysapartment.com">
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="public/logo-dark.svg">
+      <img src="public/logo.svg" alt="Daystack" width="258">
+    </picture>
+  </a>
+</p>
+
+<p align="center">
+  <a href="https://github.com/SunnysApartment/daystack/actions/workflows/tests.yml"><img src="https://github.com/SunnysApartment/daystack/actions/workflows/tests.yml/badge.svg" alt="Tests"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-4a6d94" alt="MIT licence"></a>
+</p>
+
+<p align="center"><b><a href="https://daystack.sunnysapartment.com">Try it at daystack.sunnysapartment.com</a></b>, free.</p>
+
 # Daystack
 
 A private diary you can share on purpose. Write your day, keep it to yourself, share it with the friends you add, or
@@ -22,9 +38,6 @@ builds the front end. `php artisan migrate:fresh --seed` wipes the database and 
 and Grace, who have added each other, each with about ten entries (Private, Friends and Public, with moods and
 music), a draft, three tasks, and some comments. The demo accounts' password is in `database/seeders/DemoSeeder.php`.
 `composer run dev` starts the app at http://localhost:8000 together with its helper processes.
-
-A database made by an earlier version of this branch needs `php artisan migrate:fresh` (add `--seed` for the demo):
-the migrations were changed in place, so `php artisan migrate` alone will not update it. This wipes its data.
 
 | Command | What it does |
 | --- | --- |
@@ -128,14 +141,18 @@ Publishing a scheduled entry does not need the scheduler.
 ### On Vercel
 
 Vercel's build machine has no PHP packages, so the front end is built on your computer: run `npm run build` and
-commit `public/build` before pushing. `vercel.json` runs the app on the community PHP runtime (`vercel-php`, PHP 8.3) through `api/index.php`, serves
-`public/` as static files and calls `/cron/daily` once a day. Set these project environment variables:
+commit `public/build` before pushing. `vercel.json` runs the app on the community PHP runtime (`vercel-php`, PHP 8.3)
+through `api/index.php`, serves `public/` as static files and calls `/cron/daily` once a day. Three details matter:
+`fluid` is off, because that runtime's launcher does not start under Fluid compute; `public/index.php` is left out by
+`.vercelignore`, because Vercel would serve it as text at `/` (`api/index.php` is its copy); and `package.json` pins
+Node 22. Set these project environment variables:
 
 - `APP_KEY`, `APP_URL`, `APP_ENV=production`, `APP_DEBUG=false`
 - `APP_CONFIG_CACHE`, `APP_EVENTS_CACHE`, `APP_PACKAGES_CACHE`, `APP_ROUTES_CACHE`, `APP_SERVICES_CACHE` pointing at
   files in `/tmp`, and `VIEW_COMPILED_PATH=/tmp/views` (the rest of the disk is read-only)
 - `LOG_CHANNEL=stderr`, `SESSION_DRIVER=database`, `CACHE_STORE=database`, `QUEUE_CONNECTION=sync`
-- `DB_CONNECTION=pgsql` and the database address (`DATABASE_URL`, which Neon's Vercel integration sets)
+- `DB_CONNECTION=pgsql` and the database address. Neon's Vercel integration sets `DATABASE_URL_UNPOOLED`, which the app
+  prefers: migrations fail through Neon's pooler
 - `FILESYSTEM_DISK=r2` with `R2_BUCKET`, `R2_ENDPOINT`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY` (a Cloudflare R2
   bucket; uploads go straight from the browser to it, so the bucket needs a CORS rule allowing `PUT` from the site)
 - `CRON_SECRET` (Vercel sends it to `/cron/daily`)
@@ -144,3 +161,12 @@ After each deploy that adds tables, open `/cron/migrate` with the header `Author
 `php artisan migrate --force` on the live database.
 
 More: [database guide](docs/DATABASE.md), [roadmap](docs/ROADMAP.md).
+
+## Contributing
+
+Bug reports, ideas and pull requests are welcome. Read [CONTRIBUTING.md](CONTRIBUTING.md) first. Security problems go
+through [SECURITY.md](SECURITY.md), never a public issue.
+
+## Licence
+
+[MIT](LICENSE) © 2026 Khaled Omar.

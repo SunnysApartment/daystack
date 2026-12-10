@@ -12,6 +12,7 @@ use App\Filament\Member\Pages\Auth\EditProfile;
 use App\Filament\Member\Pages\Auth\Register;
 use App\Models\Comment;
 use App\Models\Post;
+use App\Models\Task;
 use App\Models\User;
 use Database\Seeders\DemoSeeder;
 use Filament\Facades\Filament;
@@ -254,7 +255,7 @@ test('if an entry turns friends-only it leaves the admin view', function () {
 
 test('the admin never sees tasks', function () {
     $this->seed(DemoSeeder::class);
-    $bodies = \App\Models\Task::pluck('body');
+    $bodies = Task::pluck('body');
     expect($bodies)->not->toBeEmpty();
     $admin = adminUser();
 
@@ -264,7 +265,7 @@ test('the admin never sees tasks', function () {
             expect($html)->not->toContain(e($body));
         }
     }
-    expect(collect(Filament::getPanel('admin')->getResources())->map(fn ($r) => $r::getModel())->all())->not->toContain(\App\Models\Task::class);
+    expect(collect(Filament::getPanel('admin')->getResources())->map(fn ($r) => $r::getModel())->all())->not->toContain(Task::class);
 });
 
 test('robots.txt allows journals and blocks private areas', function () {
@@ -277,4 +278,3 @@ test('robots.txt allows journals and blocks private areas', function () {
     }
     expect($body)->toContain('User-agent: *')->not->toContain('Disallow: /u')->not->toContain('Disallow: /'."\n");
 });
-

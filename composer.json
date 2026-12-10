@@ -1,9 +1,10 @@
 {
     "$schema": "https://getcomposer.org/schema.json",
-    "name": "laravel/laravel",
+    "name": "sunnysapartment/daystack",
     "type": "project",
-    "description": "The skeleton application for the Laravel framework.",
-    "keywords": ["laravel", "framework"],
+    "description": "A private diary you can share on purpose.",
+    "keywords": ["diary", "journal", "laravel", "filament"],
+    "homepage": "https://daystack.sunnysapartment.com",
     "license": "MIT",
     "require": {
         "php": "^8.3",

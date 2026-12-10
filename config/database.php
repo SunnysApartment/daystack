@@ -86,7 +86,9 @@ return [
 
         'pgsql' => [
             'driver' => 'pgsql',
-            'url' => env('DB_URL', env('DATABASE_URL')), // DATABASE_URL: the name Neon's Vercel integration uses
+            // Neon's Vercel integration names; the direct (unpooled) address, because migrations fail through its pooler.
+            // shortcut: one direct connection per request, switch to the pooled DATABASE_URL if traffic nears Neon's connection limit
+            'url' => env('DB_URL', env('DATABASE_URL_UNPOOLED', env('DATABASE_URL'))),
             'host' => env('DB_HOST', '127.0.0.1'),
             'port' => env('DB_PORT', '5432'),
             'database' => env('DB_DATABASE', 'laravel'),

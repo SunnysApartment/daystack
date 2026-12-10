@@ -1,6 +1,7 @@
 {
     "$schema": "https://openapi.vercel.sh/vercel.json",
     "framework": null,
+    "fluid": false,
     "buildCommand": "echo 'front-end is prebuilt: run npm run build and commit public/build'",
     "outputDirectory": "public",
     "functions": {

@@ -30,6 +30,14 @@ Route::get('/cron/daily', function (Request $request) {
 
     return response()->noContent();
 })->name('cron.daily');
+// Run after a deploy that adds tables: curl -H "Authorization: Bearer $CRON_SECRET" https://SITE/cron/migrate
+Route::get('/cron/migrate', function (Request $request) {
+    $secret = (string) config('daystack.cron_secret');
+    abort_unless($secret !== '' && hash_equals('Bearer '.$secret, (string) $request->header('Authorization')), 404);
+    Artisan::call('migrate', ['--force' => true]);
+
+    return response(Artisan::output(), 200, ['Content-Type' => 'text/plain']);
+})->name('cron.migrate');
 
 Route::get('/robots.txt', fn () => response("User-agent: *\nDisallow: /dashboard\nDisallow: /admin\nDisallow: /write\nDisallow: /tasks\nDisallow: /friends\n", 200, ['Content-Type' => 'text/plain']))->name('robots');
 

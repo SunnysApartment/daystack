@@ -139,6 +139,7 @@ Publishing a scheduled entry does not need the scheduler.
   bucket; uploads go straight from the browser to it, so the bucket needs a CORS rule allowing `PUT` from the site)
 - `CRON_SECRET` (Vercel sends it to `/cron/daily`)
 
-Run `php artisan migrate --force` against the database from your own computer before the first visit.
+After each deploy that adds tables, open `/cron/migrate` with the header `Authorization: Bearer <CRON_SECRET>`; it runs
+`php artisan migrate --force` on the live database.
 
 More: [database guide](docs/DATABASE.md), [roadmap](docs/ROADMAP.md).

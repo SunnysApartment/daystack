@@ -21,3 +21,10 @@ it('answers 404 for a missing avatar and for absurd ids', function () {
     $this->get('/avatars/'.str_repeat('9', 25))->assertNotFound();
     $this->get('/media/'.str_repeat('9', 25))->assertNotFound();
 });
+
+it('runs migrations only with the right secret', function () {
+    $this->get('/cron/migrate')->assertNotFound();
+    config(['daystack.cron_secret' => 's3cret']);
+    $this->get('/cron/migrate', ['Authorization' => 'Bearer wrong'])->assertNotFound();
+    $this->get('/cron/migrate', ['Authorization' => 'Bearer s3cret'])->assertOk();
+});

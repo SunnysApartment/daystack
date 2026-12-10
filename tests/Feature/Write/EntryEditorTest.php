@@ -363,3 +363,13 @@ test('the image store itself refuses non-images, disguised HTML, SVG and big fil
     Storage::fake('public');
     expect(Storage::disk('public')->allFiles())->toBe([]); // never on the public disk
 });
+
+test('the writer gets an Edit link in lists too, even if the database returns ids as text', function () {
+    [$ada, $grace] = User::factory()->count(2)->create();
+    $post = Post::factory()->for($ada, 'author')->create(['visibility' => Visibility::Public]);
+    $post->setRawAttributes(['author_id' => (string) $ada->id] + $post->getAttributes());
+    expect($post->author_id)->toBe($ada->id); // what PostgreSQL drivers may hand back still compares equal
+
+    $this->actingAs($ada)->get(route('profile', $ada->username))->assertOk()->assertSee(route('write.edit', $post), false);
+    $this->actingAs($grace)->get(route('profile', $ada->username))->assertOk()->assertDontSee(route('write.edit', $post), false);
+});

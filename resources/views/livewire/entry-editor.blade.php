@@ -7,7 +7,7 @@
         key(id) { return 'daystack-entry-{{ auth()->id() }}-' + (id ?? this.$wire.postId ?? 'new') },
         keep(text) { try { text === this.saved ? localStorage.removeItem(this.key()) : localStorage.setItem(this.key(), text) } catch (e) {} },
         forget() { try { localStorage.removeItem(this.key('new')); localStorage.removeItem(this.key()) } catch (e) {} },
-        text() { return document.getElementById('entry-body').value },
+        text() { return document.getElementById('entry-body')?.value ?? this.saved }, // gone after an in-place page change
         init() {
             // init runs before the textarea is set up, so the server copy comes from $wire, not the DOM.
             this.saved = this.$wire.body_md;

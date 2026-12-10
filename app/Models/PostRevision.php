@@ -14,6 +14,11 @@ class PostRevision extends Model
     /** @use HasFactory<PostRevisionFactory> */
     use HasFactory;
 
+    protected function casts(): array
+    {
+        return ['post_id' => 'integer', 'editor_id' => 'integer'];
+    }
+
     public function post(): BelongsTo
     {
         return $this->belongsTo(Post::class);

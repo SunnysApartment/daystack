@@ -32,7 +32,7 @@ class Comment extends Model
 
     protected function casts(): array
     {
-        return ['removed_at' => 'datetime'];
+        return ['removed_at' => 'datetime', 'post_id' => 'integer', 'author_id' => 'integer', 'parent_id' => 'integer'];
     }
 
     public function post(): BelongsTo

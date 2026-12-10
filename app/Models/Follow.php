@@ -33,6 +33,11 @@ class Follow extends Pivot
         });
     }
 
+    protected function casts(): array
+    {
+        return ['follower_id' => 'integer', 'following_id' => 'integer'];
+    }
+
     public function follower(): BelongsTo
     {
         return $this->belongsTo(User::class, 'follower_id');

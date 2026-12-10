@@ -138,7 +138,7 @@ class EntryEditor extends Component
         if ($as === 'publish') {
             $this->dispatch('sound', name: 'publish');
 
-            return $this->redirect(route('post.show', [auth()->user()->username, $post->slug]));
+            return $this->redirect(route('post.show', [auth()->user()->username, $post->slug]), navigate: true); // in place, so the chime is not cut off
         }
 
         $this->notice = 'Draft saved';
@@ -152,7 +152,7 @@ class EntryEditor extends Component
         Gate::authorize('delete', $post);
         $post->delete();
 
-        return $this->redirect(route('profile', auth()->user()->username));
+        return $this->redirect(route('profile', auth()->user()->username), navigate: true);
     }
 
     public function updatedPicture(): void

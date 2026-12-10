@@ -55,10 +55,10 @@ class MemberPanelProvider extends PanelProvider
             ->profile(EditProfile::class)
             ->databaseNotifications()
             ->brandName('Daystack')
-            ->brandLogo(asset('logo.svg'))
-            ->darkModeBrandLogo(asset('logo-dark.svg'))
+            ->brandLogo('/logo.svg') // relative: asset() runs before the request, so it would build http:// links behind Vercel
+            ->darkModeBrandLogo('/logo-dark.svg')
             ->brandLogoHeight('2rem')
-            ->favicon(asset('favicon.svg'))
+            ->favicon('/favicon.svg')
             ->colors(['primary' => self::PRIMARY])
             ->viteTheme('resources/css/filament/member/theme.css')
             ->renderHook(PanelsRenderHook::HEAD_END, fn () => Vite::withEntryPoints(['resources/js/sounds.js'])->toHtml())

@@ -41,6 +41,7 @@ class Post extends Model
     protected function casts(): array
     {
         return [
+            'author_id' => 'integer', // ids compare with === to auth()->id(); some drivers return them as strings
             'visibility' => Visibility::class,
             'status' => PostStatus::class,
             'published_at' => 'datetime',

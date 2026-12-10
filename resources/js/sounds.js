@@ -99,5 +99,10 @@ document.addEventListener('click', (e) => {
     }
 });
 
+// Some browsers (Safari above all) keep audio suspended after a page load until the person taps or types.
+// Wake it on the first gesture, so a later chime from a server reply is heard.
+const wake = () => { if (enabled() && ac && ac.state === 'suspended') ac.resume(); else if (enabled() && !ac) { try { ctx(); } catch { /* unsupported */ } } };
+['pointerdown', 'keydown'].forEach((t) => document.addEventListener(t, wake, { capture: true, passive: true }));
+
 document.addEventListener('DOMContentLoaded', () => { paint(); playPending(); });
 document.addEventListener('livewire:navigated', paint);

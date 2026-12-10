@@ -18,7 +18,7 @@ class Task extends Model
 
     protected function casts(): array
     {
-        return ['done_at' => 'datetime'];
+        return ['done_at' => 'datetime', 'user_id' => 'integer'];
     }
 
     public function user(): BelongsTo

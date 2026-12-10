@@ -41,6 +41,7 @@
             @if ($lock)<span class="lock">{{ $lock }}</span>@endif
             @unless ($single)
                 <a href="{{ $url }}#comments">{{ $post->comment_count }} {{ \Illuminate\Support\Str::plural('comment', $post->comment_count) }}</a>
+                @if (auth()->id() === $post->author_id)<a href="{{ route('write.edit', $post) }}">Edit</a>@endif
             @endunless
             {{ $slot }}
         </footer>

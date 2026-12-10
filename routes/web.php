@@ -43,31 +43,6 @@ Route::get('/cron/migrate', function (Request $request) {
     return response(Artisan::output(), 200, ['Content-Type' => 'text/plain']);
 })->withoutMiddleware('web')->name('cron.migrate');
 
-// TEMP storage check, remove after diagnosing uploads
-Route::get('/cron/storage-check', function (Request $request) {
-    $secret = (string) config('daystack.cron_secret');
-    abort_unless($secret !== '' && hash_equals('Bearer '.$secret, (string) $request->header('Authorization')), 404);
-    $out = [];
-    foreach (['key', 'secret'] as $k) { // lengths only, never the values
-        $v = (string) config("filesystems.disks.r2.$k");
-        $out[$k] = ['length' => strlen($v), 'trimmed_length' => strlen(trim($v)), 'hex_only' => (bool) preg_match('/^[0-9a-f]+$/', trim($v))];
-    }
-    try {
-        $out['put'] = Storage::put('healthcheck.txt', 'ok');
-        $out['exists'] = Storage::exists('healthcheck.txt');
-        $out['delete'] = Storage::delete('healthcheck.txt');
-    } catch (Throwable $e) {
-        $out['error'] = $e::class.': '.$e->getMessage();
-    }
-    $client = Storage::disk(config('filesystems.default'))->getClient();
-    $cmd = $client->getCommand('putObject', ['Bucket' => config('filesystems.disks.r2.bucket'), 'Key' => 'livewire-tmp/check.txt', 'ACL' => 'private', 'ContentType' => 'text/plain']);
-    $req = $client->createPresignedRequest($cmd, '+5 minutes');
-    $out['signed_url'] = (string) $req->getUri();
-    $out['signed_headers'] = $req->getHeaders();
-
-    return response()->json($out);
-})->withoutMiddleware('web');
-
 Route::get('/robots.txt', fn () => response("User-agent: *\nDisallow: /dashboard\nDisallow: /admin\nDisallow: /write\nDisallow: /tasks\nDisallow: /friends\n", 200, ['Content-Type' => 'text/plain']))->name('robots');
 
 Route::middleware('auth')->group(function () {

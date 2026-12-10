@@ -127,7 +127,8 @@ Publishing a scheduled entry does not need the scheduler.
 
 ### On Vercel
 
-`vercel.json` runs the app on the community PHP runtime (`vercel-php`, PHP 8.3) through `api/index.php`, serves
+Vercel's build machine has no PHP packages, so the front end is built on your computer: run `npm run build` and
+commit `public/build` before pushing. `vercel.json` runs the app on the community PHP runtime (`vercel-php`, PHP 8.3) through `api/index.php`, serves
 `public/` as static files and calls `/cron/daily` once a day. Set these project environment variables:
 
 - `APP_KEY`, `APP_URL`, `APP_ENV=production`, `APP_DEBUG=false`

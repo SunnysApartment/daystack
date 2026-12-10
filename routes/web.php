@@ -7,12 +7,29 @@ use App\Http\Controllers\MediaController;
 use App\Http\Controllers\PostController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\WriteController;
+use App\Models\User;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Route;
+use Illuminate\Support\Facades\Storage;
 
 Route::get('/', HomeController::class)->name('home');
 Route::get('/u/{username}', ProfileController::class)->name('profile');
 Route::get('/u/{username}/{slug}', PostController::class)->name('post.show');
-Route::get('/media/{attachment}', MediaController::class)->whereNumber('attachment')->name('media');
+Route::get('/media/{attachment}', MediaController::class)->where('attachment', '[0-9]{1,18}')->name('media');
+Route::get('/avatars/{user}', function (User $user) {
+    abort_unless($user->avatar_path && Storage::exists($user->avatar_path), 404);
+
+    return Storage::response($user->avatar_path, null, ['Cache-Control' => 'public, max-age=86400', 'X-Content-Type-Options' => 'nosniff']);
+})->where('user', '[0-9]{1,18}')->name('avatar');
+// Vercel's daily cron calls this with "Authorization: Bearer CRON_SECRET"; without a secret it does not exist.
+Route::get('/cron/daily', function (Request $request) {
+    $secret = (string) config('daystack.cron_secret');
+    abort_unless($secret !== '' && hash_equals('Bearer '.$secret, (string) $request->header('Authorization')), 404);
+    Artisan::call('daystack:prune-attachments');
+
+    return response()->noContent();
+})->name('cron.daily');
 
 Route::get('/robots.txt', fn () => response("User-agent: *\nDisallow: /dashboard\nDisallow: /admin\nDisallow: /write\nDisallow: /tasks\nDisallow: /friends\n", 200, ['Content-Type' => 'text/plain']))->name('robots');
 
@@ -20,7 +37,7 @@ Route::middleware('auth')->group(function () {
     Route::get('/friends', FriendsController::class)->name('friends');
     Route::view('/tasks', 'tasks')->name('tasks');
     Route::get('/write', [WriteController::class, 'create'])->name('write');
-    Route::get('/write/{post}', [WriteController::class, 'edit'])->whereNumber('post')->name('write.edit');
+    Route::get('/write/{post}', [WriteController::class, 'edit'])->where('post', '[0-9]{1,18}')->name('write.edit');
 });
 
 Route::get('/auth/google/redirect', [GoogleAuthController::class, 'redirect'])->name('auth.google.redirect');

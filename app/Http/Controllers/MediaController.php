@@ -14,9 +14,9 @@ class MediaController extends Controller
         $viewer = auth()->user();
         $allowed = ($viewer && $viewer->id === $attachment->owner_id)
             || ($attachment->post_id && Post::query()->whereKey($attachment->post_id)->openableBy($viewer)->exists());
-        abort_unless($allowed && Storage::disk('local')->exists($attachment->path), 404);
+        abort_unless($allowed && Storage::exists($attachment->path), 404);
 
-        return Storage::disk('local')->response($attachment->path, null, [
+        return Storage::response($attachment->path, null, [
             'Content-Type' => $attachment->mime_type,
             // Never kept by a shared cache, so a removed friend cannot fetch it from one later.
             'Cache-Control' => 'private, no-store',

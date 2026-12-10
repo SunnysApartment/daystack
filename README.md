@@ -125,4 +125,20 @@ Publishing a scheduled entry does not need the scheduler.
 9. Make the first admin: `php artisan daystack:make-admin {username}`.
 10. Do not run `--seed` online; it creates the demo accounts.
 
+### On Vercel
+
+`vercel.json` runs the app on the community PHP runtime (`vercel-php`, PHP 8.3) through `api/index.php`, serves
+`public/` as static files and calls `/cron/daily` once a day. Set these project environment variables:
+
+- `APP_KEY`, `APP_URL`, `APP_ENV=production`, `APP_DEBUG=false`
+- `APP_CONFIG_CACHE`, `APP_EVENTS_CACHE`, `APP_PACKAGES_CACHE`, `APP_ROUTES_CACHE`, `APP_SERVICES_CACHE` pointing at
+  files in `/tmp`, and `VIEW_COMPILED_PATH=/tmp/views` (the rest of the disk is read-only)
+- `LOG_CHANNEL=stderr`, `SESSION_DRIVER=database`, `CACHE_STORE=database`, `QUEUE_CONNECTION=sync`
+- `DB_CONNECTION=pgsql` and the database address (`DATABASE_URL`, which Neon's Vercel integration sets)
+- `FILESYSTEM_DISK=r2` with `R2_BUCKET`, `R2_ENDPOINT`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY` (a Cloudflare R2
+  bucket; uploads go straight from the browser to it, so the bucket needs a CORS rule allowing `PUT` from the site)
+- `CRON_SECRET` (Vercel sends it to `/cron/daily`)
+
+Run `php artisan migrate --force` against the database from your own computer before the first visit.
+
 More: [database guide](docs/DATABASE.md), [roadmap](docs/ROADMAP.md).

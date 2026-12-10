@@ -21,7 +21,7 @@
     </header>
     <div class="entry-box">
         @if ($author->avatar_path)
-            <img class="pic" src="{{ asset('storage/'.$author->avatar_path) }}" alt="" width="54" height="54">
+            <img class="pic" src="{{ $author->avatarUrl() }}" alt="" width="54" height="54">
         @else
             <span class="pic" style="--hue: {{ ($author->id * 47) % 360 }}" aria-hidden="true">{{ mb_strtoupper(mb_substr($author->name, 0, 1)) }}</span>
         @endif

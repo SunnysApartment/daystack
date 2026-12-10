@@ -30,9 +30,9 @@ class EditProfile extends BaseEditProfile
                 ->image()
                 ->acceptedFileTypes(['image/png', 'image/jpeg', 'image/gif', 'image/webp'])
                 ->maxSize(5120)
-                ->disk('public')
+                ->disk(config('filesystems.default'))
                 ->directory('avatars/'.$user->id)
-                ->visibility('public')
+                ->visibility('private')
                 ->preventFilePathTampering(),
             Repeater::make('links')
                 ->schema([

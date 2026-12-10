@@ -39,7 +39,7 @@
         <h2 class="sh">About</h2>
         <div class="me">
             @if ($user->avatar_path)
-                <img class="pic" src="{{ asset('storage/'.$user->avatar_path) }}" alt="" width="54" height="54">
+                <img class="pic" src="{{ $user->avatarUrl() }}" alt="" width="54" height="54">
             @else
                 <span class="pic" style="--hue: {{ ($user->id * 47) % 360 }}" aria-hidden="true">{{ mb_strtoupper(mb_substr($user->name, 0, 1)) }}</span>
             @endif

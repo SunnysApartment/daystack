@@ -17,7 +17,7 @@ class PruneAttachments extends Command
         $count = 0;
         Attachment::whereNull('post_id')->where('created_at', '<', now()->subDay())
             ->lazyById()->each(function (Attachment $a) use (&$count) {
-                Storage::disk('local')->delete($a->path);
+                Storage::delete($a->path);
                 $a->delete();
                 $count++;
             });

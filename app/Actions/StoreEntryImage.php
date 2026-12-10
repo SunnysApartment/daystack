@@ -21,7 +21,7 @@ class StoreEntryImage
     public const MAX_KB = 5120;
 
     /**
-     * Stores the image on the private disk and records it; the row joins the entry when the entry is saved. The file is
+     * Stores the image on the default (private) disk and records it; the row joins the entry when the entry is saved. The file is
      * only ever served by the media route, which checks who may see it.
      */
     public function store(TemporaryUploadedFile $file, User $owner): Attachment
@@ -41,7 +41,7 @@ class StoreEntryImage
         }
         RateLimiter::hit($key, 3600);
 
-        $path = $file->store('media/'.$owner->id, ['disk' => 'local']);
+        $path = $file->store('media/'.$owner->id); // the default disk: local files here, Cloudflare R2 online
 
         return tap((new Attachment)->forceFill([
             'owner_id' => $owner->id,

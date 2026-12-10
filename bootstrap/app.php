@@ -13,6 +13,7 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
+        $middleware->trustProxies(at: '*'); // Vercel's edge sits in front; keeps https in generated links
         $middleware->redirectGuestsTo(fn () => route('filament.member.auth.login'));
         $middleware->web(append: [EnsureNotBlocked::class]);
     })

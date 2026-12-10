@@ -180,7 +180,7 @@ it('signs in and asks for a password reset whatever the case of the email', func
 });
 
 it('saves profile settings and caps links at five', function () {
-    Storage::fake('public');
+    Storage::fake();
     $user = User::factory()->create(['username' => 'grace']);
     User::factory()->create(['username' => 'taken']);
     $links = fn (int $n) => collect(range(1, $n))->map(fn ($i) => ['label' => "L$i", 'url' => "https://example.com/$i"])->all();
@@ -197,7 +197,8 @@ it('saves profile settings and caps links at five', function () {
         ->and($user->links)->toHaveCount(5)
         ->and($user->default_visibility)->toBe(Visibility::Friends)->and($user->timezone)->toBe('Europe/Paris')
         ->and($user->avatar_path)->toStartWith("avatars/{$user->id}/");
-    Storage::disk('public')->assertExists($user->avatar_path);
+    Storage::assertExists($user->avatar_path);
+    $this->get($user->avatarUrl())->assertOk()->assertHeader('Cache-Control', 'max-age=86400, public');
 
     $page->fillForm(['links' => $links(6)])->call('save')->assertHasFormErrors(['links']);
     $page->fillForm(['links' => $links(2), 'username' => 'TAKEN'])->call('save')->assertHasFormErrors(['username']);

@@ -48,6 +48,10 @@ Route::get('/cron/storage-check', function (Request $request) {
     $secret = (string) config('daystack.cron_secret');
     abort_unless($secret !== '' && hash_equals('Bearer '.$secret, (string) $request->header('Authorization')), 404);
     $out = [];
+    foreach (['key', 'secret'] as $k) { // lengths only, never the values
+        $v = (string) config("filesystems.disks.r2.$k");
+        $out[$k] = ['length' => strlen($v), 'trimmed_length' => strlen(trim($v)), 'hex_only' => (bool) preg_match('/^[0-9a-f]+$/', trim($v))];
+    }
     try {
         $out['put'] = Storage::put('healthcheck.txt', 'ok');
         $out['exists'] = Storage::exists('healthcheck.txt');

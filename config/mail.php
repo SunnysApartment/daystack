@@ -14,7 +14,8 @@ return [
     |
     */
 
-    'default' => env('MAIL_MAILER', 'log'),
+    // A mailbox password with the mailer left at "log" means: send for real, so adding the password is the only step.
+    'default' => env('MAIL_PASSWORD') && env('MAIL_MAILER', 'log') === 'log' ? 'smtp' : env('MAIL_MAILER', 'log'),
 
     /*
     |--------------------------------------------------------------------------

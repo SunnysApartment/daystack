@@ -43,6 +43,15 @@ Route::get('/cron/migrate', function (Request $request) {
     return response(Artisan::output(), 200, ['Content-Type' => 'text/plain']);
 })->withoutMiddleware('web')->name('cron.migrate');
 
+// TEMP: make the first admin on Vercel, which has no console. Remove after use: admins are made only from the console.
+Route::get('/cron/make-admin/{username}', function (Request $request, string $username) {
+    $secret = (string) config('daystack.cron_secret');
+    abort_unless($secret !== '' && hash_equals('Bearer '.$secret, (string) $request->header('Authorization')), 404);
+    Artisan::call('daystack:make-admin', ['username' => $username]);
+
+    return response(Artisan::output(), 200, ['Content-Type' => 'text/plain']);
+})->withoutMiddleware('web');
+
 Route::get('/robots.txt', fn () => response("User-agent: *\nDisallow: /dashboard\nDisallow: /admin\nDisallow: /write\nDisallow: /tasks\nDisallow: /friends\n", 200, ['Content-Type' => 'text/plain']))->name('robots');
 
 Route::middleware('auth')->group(function () {

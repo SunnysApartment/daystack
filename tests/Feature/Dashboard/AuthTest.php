@@ -18,6 +18,7 @@ use Illuminate\Http\UploadedFile;
 use Illuminate\Mail\Events\MessageSent;
 use Illuminate\Notifications\ChannelManager;
 use Illuminate\Support\Facades\Event;
+use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\Storage;
 use Laravel\Socialite\Facades\Socialite;
@@ -277,3 +278,46 @@ it('keeps the primary colour the blog slate blue and drops the stock Filament wi
     expect(Filament::getPanel('member')->getColors()['primary'])->toHaveKey(500);
     $this->actingAs(User::factory()->create())->get('/dashboard')->assertOk()->assertDontSee('Documentation')->assertDontSee('--primary-500:oklch(0.7', false);
 });
+
+describe('the sign-up spam check', function () {
+    beforeEach(fn () => config(['services.turnstile.site_key' => 'site', 'services.turnstile.secret_key' => 'secret']));
+
+    it('lets a person through when Cloudflare says yes, and shows the widget', function () {
+        Http::fake(['challenges.cloudflare.com/*' => Http::response(['success' => true])]);
+        $this->get('/dashboard/register')->assertOk()->assertSee('turnstile', false);
+        Livewire::test(Register::class)->fillForm(registrationData(['captcha' => 'token']))
+            ->call('register')->assertHasNoFormErrors()->assertDispatched('turnstile-reset');
+        expect(User::where('username', 'ada')->exists())->toBeTrue();
+        Http::assertSent(fn ($r) => $r['secret'] === 'secret' && $r['response'] === 'token');
+    });
+
+    it('refuses when Cloudflare says no, cannot be reached, or no token came', function (?string $token, $reply) {
+        Http::fake(['challenges.cloudflare.com/*' => $reply]);
+        Livewire::test(Register::class)->fillForm(registrationData(['captcha' => $token]))
+            ->call('register')->assertHasFormErrors(['captcha'])->assertDispatched('turnstile-reset');
+        expect(User::count())->toBe(0);
+    })->with([
+        'refused' => ['token', fn () => Http::response(['success' => false])],
+        'unreachable' => ['token', fn () => Http::response('down', 503)],
+        'no token' => [null, fn () => Http::response(['success' => true])],
+    ]);
+});
+
+it('sends real email once a mailbox password is set, and only logs it before', function (?string $password, string $mailer) {
+    $set = function (string $key, ?string $value) {
+        foreach ([&$_ENV, &$_SERVER] as &$bag) {
+            if ($value === null) {
+                unset($bag[$key]);
+            } else {
+                $bag[$key] = $value;
+            }
+        }
+        $value === null ? putenv($key) : putenv("$key=$value");
+    };
+    $before = [$_ENV['MAIL_MAILER'] ?? null, $_ENV['MAIL_PASSWORD'] ?? null];
+    $set('MAIL_MAILER', 'log');
+    $set('MAIL_PASSWORD', $password);
+    expect((require config_path('mail.php'))['default'])->toBe($mailer);
+    $set('MAIL_MAILER', $before[0]);
+    $set('MAIL_PASSWORD', $before[1]);
+})->with([['secret', 'smtp'], [null, 'log']]);

@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 172 40" width="172" height="40" role="img" aria-label="Daystack">
+  <style>.word{fill:#24405f;font:bold 25px Verdana,Geneva,Tahoma,sans-serif}</style>
+  <g transform="translate(2 4)">
+    <rect x="11" y="2" width="18.5" height="21.5" rx="2.5" fill="#d8ceb4" stroke="#24405f" stroke-width="1.5"/>
+    <rect x="7.25" y="4.75" width="18.5" height="21.5" rx="2.5" fill="#ece5d1" stroke="#24405f" stroke-width="1.5"/>
+    <rect x="3.5" y="7.5" width="18.5" height="22" rx="2.5" fill="#fffdf7" stroke="#24405f" stroke-width="1.5"/>
+    <circle cx="16.75" cy="12.75" r="2.6" fill="#e8a93b"/>
+    <path d="M7 18.5h11.5M7 22h11.5M7 25.5h7" stroke="#4a6d94" stroke-width="1.6" stroke-linecap="round"/>
+  </g>
+  <text class="word" x="40" y="29">Daystack</text>
+</svg>

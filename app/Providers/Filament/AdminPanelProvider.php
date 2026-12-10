@@ -30,6 +30,7 @@ class AdminPanelProvider extends PanelProvider
             ->globalSearch(false)
             ->login()
             ->brandName('Daystack admin')
+            ->favicon(asset('favicon.svg'))
             ->colors(['primary' => MemberPanelProvider::PRIMARY])
             ->viteTheme('resources/css/filament/admin/theme.css')
             ->discoverResources(in: app_path('Filament/Admin/Resources'), for: 'App\Filament\Admin\Resources')

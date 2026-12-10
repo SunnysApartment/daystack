@@ -4,6 +4,9 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>@yield('title', 'Daystack')</title>
+    <link rel="icon" href="{{ asset('favicon.svg') }}" type="image/svg+xml">
+    <link rel="icon" href="{{ asset('favicon.ico') }}" sizes="48x48">
+    <link rel="apple-touch-icon" href="{{ asset('apple-touch-icon.png') }}">
     @stack('head')
     @vite(['resources/css/blog.css', 'resources/js/sounds.js'])
     @livewireStyles
@@ -11,7 +14,7 @@
 <body>
 <a class="skip" href="#main">Skip to content</a>
 <header class="topbar">
-    <a class="brand" href="{{ route('home') }}">Daystack</a>
+    <a class="brand" href="{{ route('home') }}"><img src="{{ asset('favicon.svg') }}" alt="" width="22" height="22">Daystack</a>
     <nav aria-label="Main">
         <ul>
             @auth

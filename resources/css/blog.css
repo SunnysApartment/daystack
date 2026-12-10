@@ -75,6 +75,7 @@ a { color: var(--link); }
 .topbar a:hover, .topbar button:hover, .topbar [aria-current='page'] { text-decoration: underline; text-underline-offset: 4px; }
 .topbar :focus-visible { outline-color: var(--bar-ink); outline-offset: -3px; }
 .topbar .brand { font-size: 18px; font-weight: bold; letter-spacing: 0.3px; padding-left: 0; }
+.topbar .brand img { vertical-align: -4px; margin-right: 7px; }
 
 /* Page */
 .page {
@@ -92,6 +93,11 @@ a { color: var(--link); }
 .welcome .page-title { color: var(--ink); }
 .lead { font-size: 17px; margin: 6px 0; }
 .cta { display: flex; flex-wrap: wrap; gap: 10px; margin: 14px 0 0; }
+.welcome-mark { float: left; margin: 2px 16px 8px 0; }
+.welcome .cta { clear: both; }
+.tour dl { margin: 0; }
+.tour dt { font-weight: bold; color: var(--title); margin-top: 10px; }
+.tour dd { margin: 2px 0 0; }
 
 .tabs { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0 14px; }
 .tabs a {

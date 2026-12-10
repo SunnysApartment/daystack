@@ -64,7 +64,7 @@ test('the demo seeds two friends with entries at every level and tasks', functio
 });
 
 it('refuses to run outside local and testing', function () {
-    app()->detectEnvironment(fn () => 'production');
+    $this->app['env'] = 'production'; // set directly: detectEnvironment() yields to a --env argument some runners pass
 
     expect(fn () => $this->seed(DemoSeeder::class))->toThrow(RuntimeException::class);
     expect(User::count())->toBe(0);

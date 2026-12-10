@@ -10,5 +10,6 @@
 /database/*.sqlite
 /public/storage
 /public/hot
+/public/index.php
 .env
 .env.*

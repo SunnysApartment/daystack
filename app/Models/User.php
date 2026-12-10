@@ -20,7 +20,7 @@ use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Illuminate\Validation\ValidationException;
 
-// is_admin, blocked_at and google_id are deliberately not fillable.
+// is_admin, blocked_at, ask_enabled_at and google_id are deliberately not fillable.
 #[Fillable(['name', 'username', 'email', 'password', 'bio', 'avatar_path', 'links', 'default_visibility', 'timezone'])]
 #[Hidden(['password', 'remember_token'])]
 #[ObservedBy(UserObserver::class)]
@@ -54,6 +54,7 @@ class User extends Authenticatable implements FilamentUser, MustVerifyEmail
             'default_visibility' => Visibility::class,
             'is_admin' => 'boolean',
             'blocked_at' => 'datetime',
+            'ask_enabled_at' => 'datetime',
         ];
     }
 

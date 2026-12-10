@@ -45,6 +45,7 @@ music), a draft, three tasks, and some comments. The demo accounts' password is 
 | `php artisan test` | Run the whole test suite, including the privacy tests |
 | `php artisan migrate:fresh --seed` | Reset the database and reload the demo data |
 | `php artisan daystack:make-admin {username}` | Make an account an admin (`--revoke` takes it away) |
+| `php artisan daystack:deliver` | Send today's letters and family questions |
 | `php artisan daystack:prune-attachments` | Delete uploaded images no entry used within 24 hours |
 | `php artisan schedule:work` | Run scheduled jobs locally |
 | `npm run build` | Build the front end for production |
@@ -59,9 +60,14 @@ music), a draft, three tasks, and some comments. The demo accounts' password is 
 | `/u/{username}/{slug}` | One entry and its comments |
 | `/friends` | Your entries plus the entries you may read from the people you added, newest first |
 | `/tasks` | Your private task list |
+| `/shared`, `/shared/{id}/{day}` | Shared journals: several people's pages for the same day, side by side |
+| `/shared/join/{token}` | An invitation to one, for one person, once |
+| `/letters`, `/letters/{id}` | Letters sealed until a day you pick; `/letter/{id}` is the recipient's private link |
+| `/stories`, `/stories/{id}` | Weekly questions for a relative, and their answers; `/stories/{id}/print` is the book, `/story/{id}` the private link they answer from |
+| `/ask` | Ask a question, answered from your own entries by Claude |
 | `/dashboard` | Account page: sign-in, registration, password reset, email verification, profile and notifications |
 | `/admin` | Admin area, admins only |
-| `/robots.txt` | Lets search engines read Public entries; blocks `/dashboard`, `/admin`, `/write`, `/tasks` and `/friends` |
+| `/robots.txt` | Lets search engines read Public entries; blocks the members' own pages |
 
 ## Privacy model
 
@@ -76,10 +82,20 @@ music), a draft, three tasks, and some comments. The demo accounts' password is 
 - **Comments** follow their entry. You can comment on what you can read. Notifications go only to people who can
   read the entry at that moment.
 - **Tasks** are private to their owner. No one else, the admin included, ever sees them.
+- **Shared journals** are kept apart from entries. A member reads the others' pages for a day only after writing their
+  own, and never for days before they joined. When someone leaves, is removed, or the journal ends, their pages move to
+  their own journal as Private entries. The longest-standing member can remove people and end it.
+- **Sealed letters** cannot be read by anyone, their writer included, until their day in the writer's time zone. This is
+  a promise the app keeps, not encryption: whoever runs the database could read them.
+- **Family stories** belong to the member who asked. The person answering needs no account: their signed link opens that
+  one question. They get one email, and more only after they answer; every email has a link that stops them for good.
+- **Ask your journal** is off until a member turns it on. It sends only that member's own posted entries to Claude, when
+  they ask, never drafts, sealed letters, shared journals or anyone else's words. Questions and answers are not stored.
+- **Email to outsiders** (invitations, first letters and questions) is limited to 10 a day per member.
 - **Blocked accounts** cannot sign in, and their entries and comments are hidden from everyone else.
 - **The admin is a moderator of Public content only.** An admin lists and removes entries that are currently
   Public, removes comments on those entries, and blocks or unblocks accounts. An admin never sees Private or Friends
-  entries, drafts, scheduled entries, comments on them, tasks, or tidy requests. If an entry changes from Public
+  entries, drafts, scheduled entries, comments on them, tasks, shared journals, letters, stories, or tidy requests. If an entry changes from Public
   to Friends, it leaves the admin's view. The tests prove an admin is refused these like any stranger.
 - **Admins are made only from the console:** `php artisan daystack:make-admin {username}` (add `--revoke` to remove).
   There is no web form for it. A blocked admin must first be demoted with `--revoke` before they can be unblocked
@@ -99,8 +115,8 @@ Copy `.env.example` to `.env`. The keys the app reads:
 | `MAIL_*` | Outgoing mail. `MAIL_MAILER=log` writes mail to the log file locally |
 | `DAYSTACK_REQUIRE_VERIFIED_EMAIL` | `false` by default. When `true`, an unverified member can read and sign in but cannot write, comment or add friends. Seeded accounts are verified |
 | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `GOOGLE_REDIRECT_URI` | Google sign-in. The button stays hidden until the keys are set. In Google's console allow the redirect `APP_URL/auth/google/callback` (the default if `GOOGLE_REDIRECT_URI` is empty) |
-| `ANTHROPIC_API_KEY` | Turns on "Tidy it up". Empty (the default) hides the button |
-| `DAYSTACK_TIDY_MODEL` | The Claude model used to tidy; `claude-haiku-5-5` by default. Limits: 30 tidies per member per hour, 20,000 characters, 30 seconds |
+| `ANTHROPIC_API_KEY` | Turns on "Tidy it up" and "Ask your journal". Empty (the default) hides both |
+| `DAYSTACK_TIDY_MODEL` | The Claude model used for both; `claude-haiku-5-5` by default. Limits: 30 tidies per member per hour (20,000 characters each); 20 questions per member and 300 for the whole site per day (200,000 characters of journal each) |
 | `QUEUE_CONNECTION` | `database` |
 
 The page size (20) is set in `config/daystack.php`.
@@ -113,7 +129,8 @@ actions.
 
 ## Scheduled jobs
 
-`daystack:prune-attachments` runs daily and removes uploaded images no entry used within 24 hours. Locally run
+`daystack:deliver` runs daily: it sends letters whose day has come and the week's family questions, at most 20 of each
+per run. `daystack:prune-attachments` runs daily and removes uploaded images no entry used within 24 hours. Locally run
 `php artisan schedule:work`. Online, add one cron entry that runs every minute:
 
 ```

@@ -269,3 +269,58 @@ h1.entry-title { font-size: clamp(20px, 5vw, 24px); }
 .tidy-result h2 { margin: 0 0 4px; font-size: 14px; color: var(--title); }
 .tidy-text { white-space: pre-wrap; overflow-wrap: anywhere; max-height: 320px; overflow: auto; padding: 6px; border: 1px solid var(--box-edge); }
 @media (max-width: 600px) { .tidy-result { grid-template-columns: 1fr; } }
+
+/* Shared days, sealed letters, family stories, asking your journal */
+.panel { padding: 14px 16px; margin: 0 0 16px; background: var(--box); border: 1px solid var(--box-edge); }
+.panel > :first-child { margin-top: 0; }
+.panel > :last-child { margin-bottom: 0; }
+.panel summary { cursor: pointer; min-height: 32px; font-weight: bold; color: var(--title); }
+.entry-editor { margin-bottom: 16px; }
+.entry-editor .page-title { font-size: 18px; }
+.entry-editor h1.page-title { font-size: 22px; }
+.entry-editor.short textarea { min-height: 0; }
+.entry-editor label.pick { display: flex; align-items: center; gap: 8px; margin: 6px 0; color: var(--ink); font-size: 15px; font-weight: normal; }
+.entry-editor label.pick input { width: auto; min-height: 0; }
+.day-nav { display: flex; align-items: center; gap: 10px; margin: 0 0 8px; }
+.day-nav .date { margin: 8px 0; }
+.saved-note { align-self: center; color: var(--muted); }
+.side-by-side { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: 0 16px; }
+.copy-link { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+.copy-link input { flex: 1 1 220px; min-height: 36px; padding: 4px 8px; font: 13px ui-monospace, Consolas, monospace; color: var(--ink); background: var(--field); border: 2px inset var(--field-edge); }
+.more { position: relative; }
+.more summary { display: inline-flex; align-items: center; min-height: 44px; padding: 0 9px; font-size: 14px; cursor: pointer; list-style: none; }
+.more summary::-webkit-details-marker { display: none; }
+.more summary::after { content: ''; margin-left: 6px; border: 4px solid transparent; border-top-color: currentcolor; translate: 0 2px; }
+.more ul { position: absolute; z-index: 3; flex-direction: column; min-width: 180px; background: var(--bar); border: 1px solid var(--bar-edge); box-shadow: 2px 2px 0 rgb(0 0 0 / 0.15); }
+.more ul a { width: 100%; }
+.rows { list-style: none; margin: 0; padding: 0; }
+.rows li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 12px; padding: 8px 0; border-top: 1px dotted var(--box-edge); }
+.rows li:first-child { border-top: 0; }
+.rows li > span { flex: 1 1 200px; }
+.plain-page { font-size: 18px; }
+.plain-page main { max-width: 680px; margin: 0 auto; padding: clamp(12px, 4vw, 40px) clamp(8px, 3vw, 24px) 16px; }
+.plain-page > footer { text-align: center; padding: 0 0 24px; font-size: 14px; }
+.plain-page .entry-editor textarea { font-size: 18px; }
+.plain-page .button { min-height: 48px; font-size: 16px; padding: 2px 20px; }
+.told { white-space: pre-line; line-height: 1.75; }
+.waiting { padding: 10px 0; border-top: 1px dotted var(--box-edge); }
+.waiting p { margin: 0; }
+.entry-title + .waiting { border-top: 0; padding-top: 0; }
+
+/* The family book: paper on screen, pages when printed */
+.book { background: #fffdf7; color: #222; padding: clamp(20px, 6vw, 64px); border: 1px solid var(--box-edge); font: 18px/1.75 Georgia, 'Times New Roman', serif; }
+.book .cover { text-align: center; padding: 12vh 0; }
+.book h1 { font-size: clamp(30px, 8vw, 44px); line-height: 1.2; margin: 0 0 12px; }
+.book h2 { font-size: 22px; line-height: 1.35; margin: 0 0 12px; break-after: avoid; }
+.book section { margin-top: 56px; }
+@media print {
+    .screen-only, .plain-page > footer { display: none; }
+    .plain-page, .book { background: none; }
+    .plain-page main { max-width: none; padding: 0; }
+    .book { border: 0; padding: 0; font-size: 12pt; }
+    .book .cover { padding: 30vh 0 0; break-after: page; }
+    .book section { margin-top: 0; }
+    .book section + section { break-before: page; }
+}
+.entry + .cta { margin: 0 0 18px; }
+.entry-editor .notice { margin: 0 0 12px; }

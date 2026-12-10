@@ -30,6 +30,16 @@
                 <dd>Every day you wrote is on your journal's calendar, so you can read back a week or a year.</dd>
                 <dt>Friends, not followers</dt>
                 <dd>Add the people you want to read. No likes, no counts, no feed picked for you.</dd>
+                <dt>Shared days</dt>
+                <dd>Keep one journal with your partner, family or old friends. Everyone writes their own version of the day, and you read theirs once you've written yours.</dd>
+                <dt>Sealed letters</dt>
+                <dd>Write to yourself or someone you love, and pick the day it opens. Until then nobody can read it, not even you.</dd>
+                <dt>Family stories</dt>
+                <dd>Send a parent or grandparent one question a week. They answer from a private link, and the answers become a book.</dd>
+                @if (filled(config('services.anthropic.key')))
+                <dt>Ask your journal</dt>
+                <dd>Ask when you last felt like this, and get an answer from your own entries. It stays off until you turn it on.</dd>
+                @endif
                 <dt>Drafts and scheduled entries</dt>
                 <dd>Save a draft and finish it later, or pick when an entry appears.</dd>
                 <dt>A small task list</dt>

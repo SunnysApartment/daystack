@@ -21,7 +21,17 @@
                 <li><a href="{{ route('write') }}" @if (request()->routeIs('write', 'write.edit')) aria-current="page" @endif>Write</a></li>
                 <li><a href="{{ route('profile', auth()->user()->username) }}" @if (request()->is('u/'.auth()->user()->username)) aria-current="page" @endif>My journal</a></li>
                 <li><a href="{{ route('friends') }}" @if (request()->routeIs('friends', 'home')) aria-current="page" @endif>Friends</a></li>
-                <li><a href="{{ route('tasks') }}" @if (request()->routeIs('tasks')) aria-current="page" @endif>Tasks</a></li>
+                <li><a href="{{ route('shared') }}" @if (request()->routeIs('shared', 'shared.show')) aria-current="page" @endif>Shared days</a></li>
+                <li>
+                    <details class="more">
+                        <summary>More</summary>
+                        <ul>
+                            @foreach (array_filter(['letters' => 'Sealed letters', 'stories' => 'Family stories', 'ask' => filled(config('services.anthropic.key')) ? 'Ask your journal' : null, 'tasks' => 'Tasks']) as $name => $label)
+                                <li><a href="{{ route($name) }}" @if (request()->routeIs($name, $name.'.*')) aria-current="page" @endif>{{ $label }}</a></li>
+                            @endforeach
+                        </ul>
+                    </details>
+                </li>
                 <li><a href="{{ route('filament.member.auth.profile') }}">Settings</a></li>
                 @if (($unread = auth()->user()->unreadNotifications()->count()) > 0)
                     <li><a href="{{ url('/dashboard') }}">{{ $unread }} unread</a></li>

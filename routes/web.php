@@ -3,11 +3,15 @@
 use App\Http\Controllers\FriendsController;
 use App\Http\Controllers\GoogleAuthController;
 use App\Http\Controllers\HomeController;
+use App\Http\Controllers\JoinCircleController;
+use App\Http\Controllers\LetterController;
 use App\Http\Controllers\MediaController;
 use App\Http\Controllers\PostController;
 use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\StoryController;
 use App\Http\Controllers\WriteController;
 use App\Models\User;
+use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Route;
@@ -26,6 +30,7 @@ Route::get('/avatars/{user}', function (User $user) {
 Route::get('/cron/daily', function (Request $request) {
     $secret = (string) config('daystack.cron_secret');
     abort_unless($secret !== '' && hash_equals('Bearer '.$secret, (string) $request->header('Authorization')), 404);
+    Artisan::call('daystack:deliver'); // first: people are waiting for it
     Artisan::call('daystack:prune-attachments');
 
     return response()->noContent();
@@ -43,10 +48,34 @@ Route::get('/cron/migrate', function (Request $request) {
     return response(Artisan::output(), 200, ['Content-Type' => 'text/plain']);
 })->withoutMiddleware('web')->name('cron.migrate');
 
-Route::get('/robots.txt', fn () => response("User-agent: *\nDisallow: /dashboard\nDisallow: /admin\nDisallow: /write\nDisallow: /tasks\nDisallow: /friends\n", 200, ['Content-Type' => 'text/plain']))->name('robots');
+Route::get('/robots.txt', fn () => response("User-agent: *\nDisallow: /dashboard\nDisallow: /admin\nDisallow: /write\nDisallow: /tasks\nDisallow: /friends\nDisallow: /shared\nDisallow: /letters\nDisallow: /stories\nDisallow: /ask\n", 200, ['Content-Type' => 'text/plain']))->name('robots');
+
+// The link itself is the permission to look; joining needs an account.
+Route::get('/shared/join/{token}', [JoinCircleController::class, 'show'])->middleware('throttle:30,1')->name('shared.join');
+
+Route::get('/letter/{letter}', [LetterController::class, 'open'])->where('letter', '[0-9]{1,18}')->middleware(['signed:relative', 'throttle:30,1'])->name('letter.open');
+
+// Family answers come from people with no account: the signed link is the permission. No CSRF check, because a page
+// left open all afternoon must still save, and nobody can forge the link.
+Route::middleware(['signed:relative', 'throttle:30,1'])->withoutMiddleware(PreventRequestForgery::class)->group(function () {
+    Route::get('/story/{story}', [StoryController::class, 'show'])->where('story', '[0-9]{1,18}')->name('story.answer');
+    Route::post('/story/{story}', [StoryController::class, 'store'])->where('story', '[0-9]{1,18}');
+    Route::get('/story-stop/{storybook}', [StoryController::class, 'stop'])->where('storybook', '[0-9]{1,18}')->name('story.stop');
+    Route::post('/story-stop/{storybook}', [StoryController::class, 'stopped'])->where('storybook', '[0-9]{1,18}');
+});
 
 Route::middleware('auth')->group(function () {
+    Route::view('/shared', 'shared.index')->name('shared');
+    Route::post('/shared/join/{token}', [JoinCircleController::class, 'store']);
+    Route::get('/shared/{circle}/{day?}', fn (int $circle, ?string $day = null) => view('shared.show', compact('circle', 'day')))
+        ->where('circle', '[0-9]{1,18}')->name('shared.show');
     Route::get('/friends', FriendsController::class)->name('friends');
+    Route::view('/letters', 'letters.index')->name('letters');
+    Route::get('/letters/{letter}', [LetterController::class, 'show'])->where('letter', '[0-9]{1,18}')->name('letters.show');
+    Route::view('/stories', 'stories.index')->name('stories');
+    Route::get('/stories/{book}', fn (int $book) => view('stories.show', compact('book')))->where('book', '[0-9]{1,18}')->name('stories.show');
+    Route::get('/stories/{storybook}/print', [StoryController::class, 'print'])->where('storybook', '[0-9]{1,18}')->name('stories.print');
+    Route::view('/ask', 'ask')->name('ask');
     Route::view('/tasks', 'tasks')->name('tasks');
     Route::get('/write', [WriteController::class, 'create'])->name('write');
     Route::get('/write/{post}', [WriteController::class, 'edit'])->where('post', '[0-9]{1,18}')->name('write.edit');

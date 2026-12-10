@@ -1,0 +1,40 @@
+@import '../../../../vendor/filament/filament/resources/css/theme.css';
+
+@source '../../../../app/Filament/**/*';
+@source '../../../../resources/views/filament/**/*';
+
+/* The blog's palette on a clean dashboard: cream ground, paper panels, Georgia headings. */
+:root {
+    --ds-ground: #efe9da;
+    --ds-paper: #fffdf6;
+    --ds-rule: #d8ceb4;
+    --ds-link: #5a7b8c;
+}
+
+.fi-body, .fi-layout, .fi-simple-layout {
+    background-color: var(--ds-ground);
+}
+
+.fi-sidebar, .fi-topbar > nav, .fi-simple-main, .fi-section, .fi-ta-ctn, .fi-wi-stats-overview-stat, .fi-modal-window {
+    background-color: var(--ds-paper);
+}
+
+h1, h2, h3, .fi-header-heading, .fi-simple-header-heading, .fi-section-header-heading, .fi-brand, .fi-logo {
+    font-family: Georgia, 'Times New Roman', serif;
+    font-weight: 600;
+}
+
+.daystack-google {
+    display: inline-block;
+    padding: 0.5rem 1rem;
+    border: 1px solid var(--ds-rule);
+    border-radius: 0.5rem;
+    color: var(--ds-link);
+    font-weight: 500;
+}
+.daystack-google:hover { background: var(--ds-ground); }
+
+@media (prefers-color-scheme: dark) {
+    :root { --ds-ground: #1b1a17; --ds-paper: #24221d; --ds-rule: #3c382e; --ds-link: #8fb4c8; }
+}
+.dark { --ds-ground: #1b1a17; --ds-paper: #24221d; --ds-rule: #3c382e; --ds-link: #8fb4c8; }

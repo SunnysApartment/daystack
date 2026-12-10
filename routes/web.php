@@ -34,7 +34,11 @@ Route::get('/cron/daily', function (Request $request) {
 Route::get('/cron/migrate', function (Request $request) {
     $secret = (string) config('daystack.cron_secret');
     abort_unless($secret !== '' && hash_equals('Bearer '.$secret, (string) $request->header('Authorization')), 404);
-    Artisan::call('migrate', ['--force' => true]);
+    try {
+        Artisan::call('migrate', ['--force' => true]);
+    } catch (Throwable $e) { // the caller holds the secret; show why, since online logs cut long traces short
+        return response($e::class.': '.$e->getMessage(), 500, ['Content-Type' => 'text/plain']);
+    }
 
     return response(Artisan::output(), 200, ['Content-Type' => 'text/plain']);
 })->withoutMiddleware('web')->name('cron.migrate');

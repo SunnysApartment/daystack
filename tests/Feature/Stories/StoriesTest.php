@@ -74,8 +74,11 @@ test('only the owner sees the book', function () {
     $book = stBook($this->ada);
     $this->actingAs($this->ada)->get("/stories/{$book->id}")->assertOk();
     $stranger = User::factory()->create();
+    $admin = tap(User::factory()->create())->forceFill(['is_admin' => true]);
+    $admin->save();
     foreach (["/stories/{$book->id}", "/stories/{$book->id}/print"] as $url) {
         $this->actingAs($stranger)->get($url)->assertNotFound();
+        $this->actingAs($admin)->get($url)->assertNotFound();
     }
     Livewire::actingAs($stranger)->test(Storybooks::class)->assertDontSee("Dad's stories");
 });

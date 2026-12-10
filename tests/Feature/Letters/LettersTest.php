@@ -44,7 +44,20 @@ test('a letter is sealed for its writer too, until its day', function () {
 
     $this->travelTo('2026-12-12 00:01:00');
     $this->get("/letters/{$letter->id}")->assertOk()->assertSee('the secret words');
-    $this->actingAs(User::factory()->create())->get("/letters/{$letter->id}")->assertNotFound();
+    $admin = tap(User::factory()->create())->forceFill(['is_admin' => true]);
+    $admin->save();
+    foreach ([User::factory()->create(), $admin] as $who) {
+        $this->actingAs($who)->get("/letters/{$letter->id}")->assertNotFound();
+    }
+});
+
+test('a member can email only so many strangers a day', function () {
+    $box = Livewire::actingAs($this->ada)->test(LetterBox::class);
+    foreach (range(1, Outbox::PER_DAY + 1) as $i) {
+        $box->set(['to' => 'other', 'recipient_name' => 'Mona', 'recipient_email' => "mona{$i}@example.test", 'title' => 'x', 'body_md' => 'y', 'opens_on' => '2027-01-01'])->call('seal');
+    }
+    $box->assertHasErrors('recipient_email');
+    expect(Letter::count())->toBe(Outbox::PER_DAY);
 });
 
 test('the day is the one in the writer\'s time zone', function () {
